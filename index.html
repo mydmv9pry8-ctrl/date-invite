@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you go on a date with me? 💖</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script & Quicksand & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 35%, #ffd6e0 65%, #f9e0f7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Soft dreamy glassmorphism card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 20px 55px rgba(219, 39, 119, 0.14),
+                0 4px 18px rgba(244, 114, 182, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        /* Canvas stays behind content */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Subtle float animation */
+        .float-heart {
+            animation: floatHeart 3.4s ease-in-out infinite;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.06); }
+        }
+
+        /* Smooth fade/scale screen transitions */
+        .screen {
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen-hidden {
+            opacity: 0;
+            transform: scale(0.95) translateY(12px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .screen-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        /* Runaway No button transition */
+        #no-btn {
+            transition: left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.2s ease,
+                        transform 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        /* Yes button smooth growth */
+        #yes-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.25s ease,
+                        filter 0.2s ease;
+        }
+
+        /* Cute perforated ticket edge effect */
+        .ticket-divider {
+            border-top: 2px dashed rgba(236, 72, 153, 0.3);
+        }
+
+        /* Custom date/time input styling */
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(32%) sepia(68%) saturate(2200%) hue-rotate(316deg) brightness(92%) contrast(94%);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Background Floating Hearts & Confetti Canvas -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Soft decorative blurred orbs -->
+    <div class="pointer-events-none fixed -top-20 -left-20 w-72 h-72 bg-pink-300/40 rounded-full blur-[90px] z-0"></div>
+    <div class="pointer-events-none fixed -bottom-24 -right-20 w-80 h-80 bg-rose-300/40 rounded-full blur-[100px] z-0"></div>
+
+    <!-- Main Content Wrapper -->
+    <main class="relative z-10 w-full max-w-md sm:max-w-lg flex items-center justify-center">
+
+        <!-- ============================================== -->
+        <!-- SCREEN 1: THE PROPOSAL                         -->
+        <!-- ============================================== -->
+        <section id="screen-proposal" class="screen screen-active w-full glass-card rounded-3xl p-7 sm:p-10 text-center">
+            <!-- Floating Romantic Icon -->
+            <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-pink-100 to-rose-200 border border-white shadow-inner flex items-center justify-center mb-5 float-heart">
+                <span class="text-4xl" role="img" aria-label="Heart letter">💌</span>
+            </div>
+
+            <!-- Optional Personalized Greeting (?name=...) -->
+            <p id="greeting-name" class="hidden font-script text-3xl sm:text-4xl text-rose-500 mb-1"></p>
+
+            <!-- Main Headline -->
+            <h1 class="font-serif-title font-semibold text-3xl sm:text-4xl text-rose-900 leading-tight">
+                Will you go on a date with me?
+            </h1>
+
+            <p class="mt-3 text-sm sm:text-base text-rose-700/80 font-medium">
+                I promise good vibes, great company, and maybe dessert too ✨
+            </p>
+
+            <!-- Button Container -->
+            <div id="btn-area" class="mt-9 flex flex-wrap items-center justify-center gap-4 min-h-[76px]">
+                <!-- YES Button -->
+                <button
+                    id="yes-btn"
+                    type="button"
+                    class="px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 text-white font-bold text-base sm:text-lg shadow-[0_8px_24px_rgba(244,63,94,0.4)] hover:shadow-[0_12px_30px_rgba(244,63,94,0.55)] hover:brightness-105 active:scale-95 cursor-pointer flex items-center gap-2 z-20"
+                >
+                    <span>Yes!</span>
+                    <i class="fa-solid fa-heart text-pink-100"></i>
+                </button>
+
+                <!-- Runaway NO Button -->
+                <button
+                    id="no-btn"
+                    type="button"
+                    class="px-7 py-3 rounded-full bg-white/90 hover:bg-white text-rose-500 border border-rose-200 font-semibold text-base shadow-sm cursor-pointer z-30"
+                >
+                    No
+                </button>
+            </div>
+
+            <p id="playful-hint" class="mt-5 text-xs text-rose-400 font-medium min-h-[18px] transition-opacity duration-300">
+                Choose wisely...
+            </p>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 2: "YES" CELEBRATION & DATE/TIME PICKER -->
+        <!-- ============================================== -->
+        <section id="screen-picker" class="screen screen-hidden w-full glass-card rounded-3xl p-7 sm:p-10 text-center">
+            <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-rose-100 to-pink-200 border border-white shadow-inner flex items-center justify-center mb-4 float-heart">
+                <span class="text-4xl" role="img" aria-label="Sparkling heart">💖</span>
+            </div>
+
+            <h2 class="font-script text-4xl sm:text-5xl text-rose-600 font-bold leading-tight">
+                Yay! It's a date! 💖
+            </h2>
+
+            <p class="mt-2 text-sm sm:text-base text-rose-800/80 font-medium">
+                I knew you'd say yes! Tell me when you're free:
+            </p>
+
+            <form id="date-form" class="mt-6 space-y-4 text-left">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="date-input" class="block text-xs font-bold uppercase tracking-wider text-rose-500 mb-1.5 ml-1">
+                            <i class="fa-regular fa-calendar mr-1"></i> Pick a Date
+                        </label>
+                        <input
+                            id="date-input"
+                            type="date"
+                            required
+                            class="w-full px-4 py-3 rounded-2xl bg-white/85 border border-rose-200 text-rose-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent shadow-sm"
+                        />
+                    </div>
+
+                    <div>
+                        <label for="time-input" class="block text-xs font-bold uppercase tracking-wider text-rose-500 mb-1.5 ml-1">
+                            <i class="fa-regular fa-clock mr-1"></i> Pick a Time
+                        </label>
+                        <input
+                            id="time-input"
+                            type="time"
+                            required
+                            class="w-full px-4 py-3 rounded-2xl bg-white/85 border border-rose-200 text-rose-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent shadow-sm"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="note-input" class="block text-xs font-bold uppercase tracking-wider text-rose-500 mb-1.5 ml-1">
+                        <i class="fa-regular fa-comment-dots mr-1"></i> Any Idea? <span class="text-rose-300 font-normal normal-case">(Optional)</span>
+                    </label>
+                    <input
+                        id="note-input"
+                        type="text"
+                        maxlength="120"
+                        placeholder="Coffee, dinner, or surprise me?"
+                        class="w-full px-4 py-3 rounded-2xl bg-white/85 border border-rose-200 text-rose-900 placeholder-rose-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent shadow-sm"
+                    />
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full mt-2 py-3.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white font-bold text-base shadow-[0_10px_25px_rgba(244,63,94,0.35)] hover:shadow-[0_14px_30px_rgba(244,63,94,0.5)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                    <span>Lock it in!</span>
+                    <i class="fa-solid fa-heart-circle-check"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 3: FINAL CONFIRMATION TICKET            -->
+        <!-- ============================================== -->
+        <section id="screen-confirm" class="screen screen-hidden w-full glass-card rounded-3xl p-7 sm:p-10 text-center">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold tracking-wider uppercase mb-4">
+                <i class="fa-solid fa-ticket"></i>
+                <span>Official Date Ticket</span>
+            </div>
+
+            <h2 class="font-script text-4xl sm:text-5xl text-rose-600 font-bold">
+                It's Official! 🥰
+            </h2>
+            <p class="mt-1.5 text-sm text-rose-800/80 font-medium">
+                I can't wait to see you! Here are our plans:
+            </p>
+
+            <!-- Summary Ticket Box -->
+            <div class="mt-6 rounded-2xl bg-white/85 border border-rose-200/80 shadow-inner p-5 text-left space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Date</span>
+                    <span id="summary-date" class="text-sm sm:text-base font-bold text-rose-900 text-right">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Time</span>
+                    <span id="summary-time" class="text-sm sm:text-base font-bold text-rose-900 text-right">—</span>
+                </div>
+                <div class="ticket-divider pt-3">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">Plan / Note</span>
+                    <p id="summary-note" class="text-sm text-rose-800 font-medium italic">Surprise me! ✨</p>
+                </div>
+            </div>
+
+            <!-- Copy / Send Back Button -->
+            <div class="mt-6 space-y-2.5">
+                <button
+                    id="copy-details-btn"
+                    type="button"
+                    class="w-full py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-sm sm:text-base shadow-[0_8px_22px_rgba(244,63,94,0.35)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy Details &amp; Send to Me</span>
+                </button>
+
+                <p id="copy-toast" class="text-xs font-semibold text-emerald-600 hidden">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Copied! Paste and send it on WhatsApp or text 💬
+                </p>
+
+                <button
+                    id="edit-plan-btn"
+                    type="button"
+                    class="text-xs font-semibold text-rose-400 hover:text-rose-600 underline underline-offset-4 transition-colors cursor-pointer pt-1"
+                >
+                    Need to change the date or time?
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            // --- 1. URL Personalization (?name=...) ---
+            const params = new URLSearchParams(window.location.search);
+            const rawName = params.get('name');
+            const greetingEl = document.getElementById('greeting-name');
+            let personName = '';
+
+            if (rawName && rawName.trim()) {
+                personName = rawName.trim();
+                greetingEl.textContent = `Hey ${personName},`;
+                greetingEl.classList.remove('hidden');
+                document.title = `Hey ${personName}, will you go on a date with me? 💖`;
+            }
+
+            // --- 2. Screen Management ---
+            const screenProposal = document.getElementById('screen-proposal');
+            const screenPicker = document.getElementById('screen-picker');
+            const screenConfirm = document.getElementById('screen-confirm');
+
+            function showScreen(target) {
+                [screenProposal, screenPicker, screenConfirm].forEach((s) => {
+                    if (s === target) {
+                        s.classList.remove('screen-hidden');
+                        s.classList.add('screen-active');
+                    } else {
+                        s.classList.remove('screen-active');
+                        s.classList.add('screen-hidden');
+                    }
+                });
+            }
+
+            // --- 3. Runaway "No" Button & Growing "Yes!" Button ---
+            const noBtn = document.getElementById('no-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            const playfulHint = document.getElementById('playful-hint');
+
+            const NO_MESSAGES = [
+                'Are you sure?',
+                'Think again!',
+                'Missed me!',
+                'Nice try ;)',
+                'Wrong button!',
+                'Really?',
+                'Try the other one!',
+                'Not an option!',
+                'Catch me first!'
+            ];
+
+            const HINT_MESSAGES = [
+                'Hmm, that button seems shy...',
+                'Okay seriously, just press Yes! 😉',
+                'The Yes button is looking pretty cute right now...',
+                'You know you want to! 💖'
+            ];
+
+            let dodgeCount = 0;
+            let yesScale = 1;
+            let hasEscaped = false;
+
+            function moveNoButton() {
+                dodgeCount++;
+
+                // Change text playfully
+                const nextText = NO_MESSAGES[(dodgeCount - 1) % NO_MESSAGES.length];
+                noBtn.textContent = nextText;
+
+                // Update hint after a couple of tries
+                if (dodgeCount >= 2) {
+                    const hintIdx = Math.min(dodgeCount - 2, HINT_MESSAGES.length - 1);
+                    playfulHint.textContent = HINT_MESSAGES[hintIdx];
+                }
+
+                // Slightly grow the Yes button
+                yesScale = Math.min(yesScale + 0.08, 1.55);
+                yesBtn.style.transform = `scale(${yesScale.toFixed(2)})`;
+
+                // Move No button to a fixed position in the body so it can roam the whole viewport
+                if (!hasEscaped) {
+                    hasEscaped = true;
+                    const rect = noBtn.getBoundingClientRect();
+                    document.body.appendChild(noBtn);
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = `${rect.left}px`;
+                    noBtn.style.top = `${rect.top}px`;
+                    noBtn.style.margin = '0';
+                }
+
+                // Calculate safe viewport bounds
+                const btnRect = noBtn.getBoundingClientRect();
+                const padding = 20;
+                const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
+
+                const yesRect = yesBtn.getBoundingClientRect();
+                let newX = padding;
+                let newY = padding;
+
+                // Try up to 15 times to pick a spot that doesn't overlap the Yes button
+                for (let attempt = 0; attempt < 15; attempt++) {
+                    const candidateX = Math.floor(Math.random() * (maxX - padding) + padding);
+                    const candidateY = Math.floor(Math.random() * (maxY - padding) + padding);
+
+                    const overlapsYes =
+                        candidateX < yesRect.right + 20 &&
+                        candidateX + btnRect.width > yesRect.left - 20 &&
+                        candidateY < yesRect.bottom + 20 &&
+                        candidateY + btnRect.height > yesRect.top - 20;
+
+                    newX = candidateX;
+                    newY = candidateY;
+                    if (!overlapsYes) break;
+                }
+
+                requestAnimationFrame(() => {
+                    noBtn.style.left = `${newX}px`;
+                    noBtn.style.top = `${newY}px`;
+                });
+            }
+
+            // Dodge on hover (desktop)
+            noBtn.addEventListener('mouseenter', moveNoButton);
+            // Dodge on touch/tap (mobile) before click fires
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                moveNoButton();
+            }, { passive: false });
+            // Backup dodge on click
+            noBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                moveNoButton();
+            });
+
+            // Keep runaway button inside screen on window resize
+            window.addEventListener('resize', () => {
+                if (!hasEscaped || noBtn.style.display === 'none') return;
+                const rect = noBtn.getBoundingClientRect();
+                const padding = 16;
+                const clampedLeft = Math.min(Math.max(padding, rect.left), window.innerWidth - rect.width - padding);
+                const clampedTop = Math.min(Math.max(padding, rect.top), window.innerHeight - rect.height - padding);
+                noBtn.style.left = `${clampedLeft}px`;
+                noBtn.style.top = `${clampedTop}px`;
+            });
+
+            // --- 4. "Yes!" Celebration & Transition ---
+            yesBtn.addEventListener('click', () => {
+                noBtn.style.display = 'none';
+                triggerConfettiBurst();
+                showScreen(screenPicker);
+            });
+
+            // Set default minimum date to today
+            const dateInput = document.getElementById('date-input');
+            const todayStr = new Date().toISOString().split('T')[0];
+            dateInput.min = todayStr;
+
+            // --- 5. Date/Time Submission & Final Ticket ---
+            const dateForm = document.getElementById('date-form');
+            const timeInput = document.getElementById('time-input');
+            const noteInput = document.getElementById('note-input');
+            const summaryDate = document.getElementById('summary-date');
+            const summaryTime = document.getElementById('summary-time');
+            const summaryNote = document.getElementById('summary-note');
+            const copyDetailsBtn = document.getElementById('copy-details-btn');
+            const copyToast = document.getElementById('copy-toast');
+            const editPlanBtn = document.getElementById('edit-plan-btn');
+
+            let savedCopyMessage = '';
+
+            function formatReadableDate(isoDate) {
+                if (!isoDate) return '—';
+                const [y, m, d] = isoDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                return dt.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            }
+
+            function formatReadableTime(time24) {
+                if (!time24) return '—';
+                const [hh, mm] = time24.split(':').map(Number);
+                const period = hh >= 12 ? 'PM' : 'AM';
+                const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+                return `${hour12}:${String(mm).padStart(2, '0')} ${period}`;
+            }
+
+            dateForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const niceDate = formatReadableDate(dateInput.value);
+                const niceTime = formatReadableTime(timeInput.value);
+                const noteVal = noteInput.value.trim() || 'Surprise me! ✨';
+
+                summaryDate.textContent = niceDate;
+                summaryTime.textContent = niceTime;
+                summaryNote.textContent = noteVal;
+
+                const nameTag = personName ? ` (${personName})` : '';
+                savedCopyMessage =
+                    `Yes! It's a date! 💖${nameTag}\n` +
+                    `📅 Date: ${niceDate}\n` +
+                    `⏰ Time: ${niceTime}\n` +
+                    `💭 Idea: ${noteVal}`;
+
+                copyToast.classList.add('hidden');
+                triggerConfettiBurst();
+                showScreen(screenConfirm);
+            });
+
+            editPlanBtn.addEventListener('click', () => {
+                showScreen(screenPicker);
+            });
+
+            copyDetailsBtn.addEventListener('click', () => {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = savedCopyMessage;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                tempArea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    copyToast.classList.remove('hidden');
+                    copyDetailsBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied to Clipboard!</span>';
+                    setTimeout(() => {
+                        copyDetailsBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy Details &amp; Send to Me</span>';
+                    }, 2600);
+                } catch (err) {
+                    // Silent fallback
+                }
+                document.body.removeChild(tempArea);
+            });
+
+            // --- 6. Floating Hearts & Celebratory Confetti Canvas ---
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const HEART_COLORS = ['#fb7185', '#f472b6', '#fda4af', '#f9a8d4', '#e879f9'];
+            const floatingHearts = [];
+            const confettiParticles = [];
+
+            function initFloatingHearts() {
+                floatingHearts.length = 0;
+                const count = Math.min(28, Math.floor((width * height) / 28000) + 10);
+                for (let i = 0; i < count; i++) {
+                    floatingHearts.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        size: Math.random() * 14 + 8,
+                        speedY: Math.random() * 0.6 + 0.25,
+                        swaySpeed: Math.random() * 0.02 + 0.01,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        alpha: Math.random() * 0.28 + 0.12,
+                        color: HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]
+                    });
+                }
+            }
+            initFloatingHearts();
+
+            function drawHeart(x, y, size, color, alpha, rotation = 0) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                const s = size / 2;
+                ctx.moveTo(0, s * 0.6);
+                ctx.bezierCurveTo(-s * 1.4, -s * 0.4, -s * 0.8, -s * 1.5, 0, -s * 0.5);
+                ctx.bezierCurveTo(s * 0.8, -s * 1.5, s * 1.4, -s * 0.4, 0, s * 0.6);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function triggerConfettiBurst() {
+                const originX = width / 2;
+                const originY = height * 0.45;
+                const palette = ['#fb7185', '#f43f5e', '#f472b6', '#facc15', '#c084fc', '#ffffff'];
+
+                for (let i = 0; i < 85; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 9 + 2.5;
+                    confettiParticles.push({
+                        x: originX,
+                        y: originY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 3.5,
+                        gravity: 0.18,
+                        friction: 0.98,
+                        size: Math.random() * 10 + 5,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.22,
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        alpha: 1,
+                        decay: Math.random() * 0.012 + 0.007,
+                        isHeart: Math.random() > 0.45
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Subtle background floating hearts
+                for (let i = 0; i < floatingHearts.length; i++) {
+                    const h = floatingHearts[i];
+                    h.y -= h.speedY;
+                    h.swayPhase += h.swaySpeed;
+                    const drawX = h.x + Math.sin(h.swayPhase) * 14;
+                    if (h.y < -30) {
+                        h.y = height + 30;
+                        h.x = Math.random() * width;
+                    }
+                    drawHeart(drawX, h.y, h.size, h.color, h.alpha);
+                }
+
+                // Celebratory confetti / hearts
+                for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                    const p = confettiParticles[i];
+                    p.vx *= p.friction;
+                    p.vy *= p.friction;
+                    p.vy += p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        confettiParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (p.isHeart) {
+                        drawHeart(p.x, p.y, p.size * 1.4, p.color, p.alpha, p.rotation);
+                    } else {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+                        ctx.restore();
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.onload = function () {
+                animate();
+            };
+        })();
+    </script>
+</body>
+</html>
